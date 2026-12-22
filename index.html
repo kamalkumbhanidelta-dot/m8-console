@@ -40,11 +40,11 @@
   </header>
 
   <section id="setup" class="card" hidden>
-    <div class="muted">Telegram band ho to yahi se wahi saare kaam (same bot, same buttons). Chaabi bot ke "🌐 Backup console" button me ya Supabase → Table Editor → m8_system_state → backup_console_key me milegi. Sirf is computer ke browser me save hoti hai.</div>
+    <div class="muted">Telegram band ho to yahi se wahi saare kaam (same bot, same buttons). Chaabi aapki apni rakhi hui hai (bot / console me "🔑 Chaabi badlo"); bhool gaye to Supabase → Table Editor → m8_system_state → backup_console_key. Sirf is browser me save hoti hai. 10 galat koshish par console 30 min band.</div>
     <label for="fu">Function URL</label>
     <input id="fu" type="text" value="https://uguodnuzovwflqcgjnio.supabase.co/functions/v1/m8-bot">
     <label for="fk">Chaabi (key)</label>
-    <input id="fk" type="password" placeholder="40 akshar ki chaabi">
+    <input id="fk" type="password" placeholder="Aapki chaabi (bot me 🔑 Chaabi badlo se rakhi hui)">
     <div class="row" style="margin-top:10px"><button id="save">Save aur Menu kholo</button><span id="setMsg" class="muted"></span></div>
   </section>
 
@@ -89,7 +89,8 @@ async function act(body, label) {
   try {
     const r = await fetch(url(""), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
     const j = await r.json();
-    if (!r.ok) { addMsg("⚠️ " + (j.error || r.status), false); return; }
+    if (!r.ok) { addMsg("⚠️ " + (j.error || r.status) + " — ⚙️ Setup me chaabi dekhein", false); return; }
+    if (j.newKey) { $("fk").value = j.newKey; store.set("m8_fk", j.newKey); }
     if (!j.messages.length) addMsg("✓", false);
     j.messages.forEach((m) => addMsg(m.text, false, m.buttons));
   } catch (e) { addMsg("⚠️ Network / URL galat: " + e, false); }
