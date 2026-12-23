@@ -18,14 +18,15 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
   .muted { color:var(--muted); font-size:13px; }
   label { display:block; font-size:13px; color:var(--muted); margin:6px 0 2px; }
-  input[type=text], input[type=password] { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+  input[type=text], input[type=password], textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
   #chat { display:flex; flex-direction:column; gap:10px; flex:1; overflow-y:auto; max-height:62vh; padding:4px; }
   .msg { background:var(--bot); border:1px solid var(--line); border-radius:12px; padding:10px 12px; white-space:pre-wrap; word-wrap:break-word; }
   .msg.me { align-self:flex-end; background:var(--me); }
   .kb { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:6px; margin-top:8px; }
   .kb button:hover, .row button:hover { border-color:var(--accent); }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .row input[type=text] { flex:1; min-width:160px; }
+  .row input[type=text], .row textarea { flex:1; min-width:160px; }
+  textarea { resize:vertical; min-height:40px; max-height:40vh; }
   code { background:var(--btn); padding:1px 4px; border-radius:4px; }
   .alert { border-bottom:1px solid var(--line); padding:10px 0; }
   .alert summary { cursor:pointer; }
@@ -52,7 +53,7 @@
     <div id="chat"></div>
     <div class="row">
       <button id="menu">☰ Menu</button>
-      <input id="txt" type="text" placeholder="Naam / rakam / qty likhein…">
+      <textarea id="txt" rows="1" placeholder="Naam / rakam / qty / daam likhein… (Shift+Enter = nayi line)"></textarea>
       <button id="send">Bhejo</button>
       <label class="muted" style="margin:0"><input id="file" type="file" accept=".csv,text/csv" hidden><span style="cursor:pointer;text-decoration:underline">📄 CSV bhejo</span></label>
     </div>
@@ -121,7 +122,8 @@ $("tBot").onclick = () => tab("bot"); $("tAl").onclick = () => tab("al"); $("tSe
 $("reload").onclick = loadAlerts;
 $("menu").onclick = () => act({ type: "text", text: "/menu" }, "/menu");
 $("send").onclick = () => { const t = $("txt").value.trim(); if (!t) return; $("txt").value = ""; act({ type: "text", text: t }, t); };
-$("txt").addEventListener("keydown", (e) => { if (e.key === "Enter") $("send").click(); });
+$("txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("send").click(); } });
+$("txt").addEventListener("input", (e) => { e.target.rows = Math.min(14, e.target.value.split("\n").length); });
 $("file").onchange = async () => { const f = $("file").files[0]; if (!f) return; const t = await f.text(); act({ type: "file", name: f.name, size: f.size, content: t }, "📄 " + f.name); $("file").value = ""; };
 $("save").onclick = () => { store.set("m8_fu", $("fu").value.trim()); store.set("m8_fk", $("fk").value.trim()); $("setMsg").textContent = "Saved"; tab("bot"); act({ type: "text", text: "/menu" }); };
 if (store.get("m8_fu")) $("fu").value = store.get("m8_fu");
